@@ -8,6 +8,7 @@ import { ImArrowLeft, ImArrowRight } from "react-icons/im";
 import { FaPlus, FaLock } from "react-icons/fa";
 import { SVGAttributes } from "react";
 import { FiTriangle } from "react-icons/fi";
+import { FaWandMagicSparkles } from "react-icons/fa6";
 
 export default function iconFor(
   iconKey: string,
@@ -41,7 +42,8 @@ export default function iconFor(
     case "skeptic":
       return <tb.TbMeeple fill="lightgray" stroke="darkgray" {...props} />;
     case "medium":
-      return <tb.TbMeeple fill="cyan" stroke="darkcyan" {...props} />;
+      return <tb.TbMeeple fill="lightseagreen" stroke="darkcyan" {...props} />;
+    // return <tb.TbMeeple fill="red" stroke="darkred" {...props} />;
     case "plus":
       return <FaPlus {...props} />;
     case "blue":
@@ -98,6 +100,16 @@ export default function iconFor(
       return <gi.GiCycle {...props} />;
     case "triangle":
       return <FiTriangle {...props} />;
+    case "grave":
+      // return <gi.GiPirateGrave {...props} />;
+      return <gi.GiHastyGrave {...props} />;
+    case "magic_wand":
+      return <FaWandMagicSparkles {...props} />;
+    case "seal":
+      return <gi.GiWaxSeal {...props} />;
+    case "point+":
+      // return <tb.TbHexagonPlus2 {...props} />;
+      return <tb.TbHexagonPlusFilled fill="green" {...props} />;
     default:
       return <span>⚠️</span>;
   }

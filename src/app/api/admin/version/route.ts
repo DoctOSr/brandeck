@@ -6,19 +6,20 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 const CreateVersionRequestSchema = z.object({
-  game: z.string()
+  game: z.string(),
+  major: z.boolean().default(false),
+  baseVersion: z.string().optional()
 });
 type CreateVersionRequest = z.infer<typeof CreateVersionRequestSchema>;
 
 export async function POST(request: Request) {
   const json = await request.json();
-  const { game} = CreateVersionRequestSchema.parse(json);
+  const { game, major, baseVersion } = CreateVersionRequestSchema.parse(json);
 
   const repo = GameDataRepo.getInstance();
-
-  const done = await repo.makeNextMinorVersion(
-    game,
-  );
+  // && should just work but JS sucks
+  const maybeBase = baseVersion != undefined ? Version.fromString(baseVersion) : undefined
+  const done = await repo.makeNextVersion(game, major, maybeBase);
 
   return NextResponse.json({
     files: done,

@@ -27,7 +27,7 @@ export default async function Cards({
         return cs.filter(
           (itemA) =>
             !prevParsed.some(
-              (itemB) => JSON.stringify(itemB) === JSON.stringify(itemA),
+              (itemB) => JSON.stringify({...itemB, idx: 0}) === JSON.stringify({...itemA, idx: 0}),
             ),
         );
       } else {

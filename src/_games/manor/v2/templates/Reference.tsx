@@ -5,15 +5,11 @@ import { CardProps } from "../parse";
 export default function Reference({ data, gameVer }: CardProps) {
   return (
     <div>
-      {!data.name.startsWith("Chapters") && (
-        <>
-          <div className="text-center">{data.name}</div>
-          <hr />
-        </>
-      )}
+      <div className="text-center">{data.name}</div>
+      <hr />
 
       {data.name.startsWith("Chapters") && (
-        <div className="flex justify-center">
+        <div className="absolute right-2 flex justify-center">
           {iconFor("triangle", { size: "5rem" })}
         </div>
       )}

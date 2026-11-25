@@ -217,14 +217,23 @@ export class GameDataRepo {
     );
   }
 
-  // create a new version (major or minor) by copying all of the files in PREV then creating NEXT folder then updating copies to live in NEXT then renaming files
-  // TODO: this is supposed to automatically start from latest
-  async makeNextMinorVersion(gameName: string) {
-    // todo: implement .atVersion differently, this is a confusing hack
-    const latestVersion = await this.getLatestVersion(gameName);
+  // create a new minor version by copying all of the files in PREV then creating NEXT folder then updating copies to live in NEXT then renaming files
+  async makeNextMinorVersion(
+    gameName: string,
+    baseVersion?: Version
+  ): Promise<drive_v3.Schema$File[]> {
+    return this.makeNextVersion(gameName, false, baseVersion);
+  }
+  async makeNextVersion(
+    gameName: string,
+    majorBump: boolean,
+    baseVersion?: Version,
+  ): Promise<drive_v3.Schema$File[]> {
+    // Start from latest if not provided
+    const latestVersion = baseVersion || await this.getLatestVersion(gameName);
     const nextVersion = Version.modify(latestVersion, (maj, min) => [
-      maj,
-      min + 1,
+      majorBump ? maj + 1 : maj,
+      majorBump ? 0 : min + 1,
     ]);
 
     const currentFiles = await this.listV({
@@ -256,10 +265,24 @@ export class GameDataRepo {
     // we actually would like to get them both to make this operation easy
     const parentId = getRootId(gameName);
 
-    const majorFolderId = await folderIdMap.get({
-      name: `v${latestVersion.major}`,
-      parentId,
-    });
+    if (!parentId) {
+      throw new Error(`No root id can be found for ${gameName}`);
+    }
+
+    const majorFolderId = majorBump
+      ? await this.createFolder(`v${nextVersion.major}`, parentId).then(
+          (f) => f.id,
+        )
+      : await folderIdMap.get({
+          name: `v${latestVersion.major}`,
+          parentId,
+        });
+
+    if (!majorFolderId) {
+      throw new Error(
+        `Major folder did not have an id for some reason (expected: ${nextVersion.major})`,
+      );
+    }
 
     const nextFolder = await this.createFolder(
       `.${nextVersion.minor}`,
@@ -278,7 +301,7 @@ export class GameDataRepo {
         return this.moveFile(f.id, f.parents, nextFolder.id);
       }),
     );
-    
+
     return moved;
   }
   // upload a png

@@ -27,6 +27,7 @@ export interface CardProps {
 }
 
 export async function _parseSheet(csv: string) {
+  let allFactioned: Set<string> = new Set();
   return parseSheet<CardData>(csv, (data: CardData) => {
     // Translate from reg link to direct link
     if (data.art.startsWith("http")) {
@@ -37,6 +38,22 @@ export async function _parseSheet(csv: string) {
         )
         .replace("/view?usp=drive_link", "");
     }
+    // grab the special cases on the first pass
+    if (data.faction == "ALL") allFactioned.add(data.idx);
     return data;
+  }).then((cards) => {
+    // for each card with ALL in the faction, we want to produce 4 new rows with faction set to B,C,R,M and remove the ALL
+    return cards
+      .filter((c) => !allFactioned.has(c.idx)) // remove the ALL rows
+      .concat(
+        // add 4 rows for each ALL row
+        cards
+          .filter((c) => allFactioned.has(c.idx))
+          .flatMap((c) => {
+            return [["B", "Baron"], ["C", "Countess"], ["R", "Regina"], ["M", "Michael"]].map(([f, g]) => {
+              return { ...c, faction: f, name: `${g}'s ${c.name}` };
+            });
+          }),
+      );
   });
 }

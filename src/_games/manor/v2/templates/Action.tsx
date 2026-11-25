@@ -62,11 +62,11 @@ export default function Action({ data }: { data: CardData }) {
     <div className="flex flex-col h-[100%] justify-end">
       <div className="absolute right-[2%] top-[1%] text-lg flex">
         {data.jumpscare && iconFor("jumpscare")}
-        <div
+        {data.cost && (<div
           className={`border-2 border-${myColor.tw} border-solid rounded-[50%] h-8 w-8 items-center justify-center inline-flex text-2xl bg-white`}
         >
           {data.cost}
-        </div>
+        </div>)}
       </div>
       <div className="text-left px-2 text-md flex">
         <MarkdownWithIcons content={data.name} />

@@ -11,7 +11,8 @@ export default function Room({ data }: { data: CardData }) {
     return factionColors(data.faction);
   }, [data.faction]);
 
-  const useMinTextHeight = data.name.startsWith("Lair");
+  const isLair = data.name.includes("Lair")
+  const useMinTextHeight = isLair
 
   const useHighlightedText = data.name.startsWith("Dungeon");
 
@@ -38,7 +39,7 @@ export default function Room({ data }: { data: CardData }) {
           )}
         </div>
       )}
-      {data.marketbox && !data.name.startsWith("Lair") && (
+      {data.marketbox && !isLair && (
         <div
           className={`absolute left-0 top-[70%] text-center text-4xl w-full z-10`}
         >
@@ -46,8 +47,10 @@ export default function Room({ data }: { data: CardData }) {
         </div>
       )}
       <div
-        className={`absolute left-[5%] top-[5%] w-[90%] ${useMinTextHeight ? "h-[70%]" : "h-[90%]"} m-0`}
+        className={`absolute left-[5%] top-[5%] w-[90%] ${useMinTextHeight ? "h-[90%]" : "h-[90%]"} m-0`}
       >
+        {/** Add the inset circle flourish */}
+        <div className="relative rounded-full h-[55%] w-[60%] mx-auto mt-[35%] border-2 border-gray-300 bg-white z-10" />
         <Image
           src={
             data.art
@@ -61,11 +64,11 @@ export default function Room({ data }: { data: CardData }) {
           sizes={"(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"}
         />
       </div>
-      {data.name.startsWith("Lair") && (
+      {isLair && (
         <div className={`flex mt-auto text-[.5rem] w-fit bg-white  z-10`}>
           {data.marketbox.split("---").map((t, i) => (
             <div
-              className={`border-2 border-${myColor.tw} w-[50%]`}
+              className={`border-2 border-${myColor.tw} w-[50%] pl-1 pb-1`}
               key={`lair-${i}`}
             >
               <MarkdownWithIcons content={t} />

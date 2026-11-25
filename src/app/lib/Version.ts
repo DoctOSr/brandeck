@@ -4,7 +4,7 @@ export interface Version {
 }
 
 export abstract class Version {
-  static fromString(s: string) {
+  static fromString(s: string): Version {
     const [major, minor] = s.split(".").map((s) => Number(s));
     return this.apply(major, minor);
   }
